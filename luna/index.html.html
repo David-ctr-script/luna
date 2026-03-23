@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>De la Luna a la Tierra 💛</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --amarillo: #FFD93D;
+            --rosa: #FF6B9D;
+            --acento: #C084FC;
+            --magenta: #D946EF;
+            --fondo: #0D0D1A;
+            --blanco: #F0E6FF;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--fondo);
+            font-family: 'Press Start 2P', monospace;
+            color: var(--blanco);
+            position: relative;
+        }
+
+        /* ── ESTRELLAS ── */
+        .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--blanco);
+            animation: twinkle var(--dur, 2s) infinite var(--delay, 0s);
+        }
+        @keyframes twinkle {
+            0%,100% { opacity:.2; transform:scale(1); }
+            50%      { opacity:1;  transform:scale(1.6); }
+        }
+
+        /* ── PANTALLAS ── */
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 24px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .7s ease;
+            z-index: 2;
+        }
+        .screen.active { opacity: 1; pointer-events: all; }
+
+        /* ── BOTONES ── */
+        .btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(7px, 2.2vw, 10px);
+            padding: 13px 22px;
+            min-height: 48px;
+            background: linear-gradient(135deg, var(--amarillo), #FFC107);
+            color: var(--fondo);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255,215,0,.35);
+            transition: box-shadow .15s;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            animation: btnFloat 3s ease-in-out infinite;
+        }
+        .btn:active { transform: scale(.96) !important; animation: none; }
+
+        @keyframes btnFloat {
+            0%,100% { transform: translateY(0px); }
+            50%      { transform: translateY(-5px); }
+        }
+
+        .btn-magenta {
+            background: linear-gradient(135deg, var(--magenta), #A21CAF);
+            color: var(--blanco);
+            box-shadow: 0 6px 20px rgba(217,70,239,.4);
+        }
+        .btn-rosa {
+            background: linear-gradient(135deg, var(--rosa), var(--acento));
+            color: var(--blanco);
+            box-shadow: 0 6px 20px rgba(255,107,157,.4);
+        }
+        .btn-red {
+            background: linear-gradient(135deg, #EF4444, #B91C1C);
+            color: var(--blanco);
+            box-shadow: 0 6px 20px rgba(239,68,68,.4);
+            font-size: clamp(6px, 2vw, 9px);
+            padding: 10px 18px;
+            min-height: 40px;
+        }
+
+        /* ── PANTALLA 1 ── */
+        .title {
+            font-size: clamp(14px, 5vw, 22px);
+            color: var(--amarillo);
+            text-shadow: 3px 3px 0 #000, -1px -1px 0 var(--rosa);
+            text-align: center;
+            line-height: 1.6;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            font-size: clamp(7px, 2vw, 9px);
+            color: var(--rosa);
+            text-align: center;
+            opacity: .85;
+        }
+
+        /* ── PANTALLA 2: POEMA ── */
+        #screen2 { justify-content: space-between; padding: 48px 24px 32px; }
+
+        .scene-sprites { position: relative; width: 100%; height: 120px; flex-shrink: 0; }
+
+        .moon-sprite, .earth-sprite {
+            position: absolute;
+            width: 40px; height: 40px;
+            image-rendering: pixelated;
+            transition: top 1.4s cubic-bezier(.25,.46,.45,.94),
+                        right 1.4s cubic-bezier(.25,.46,.45,.94);
+        }
+        .moon-sprite  { top: 8px; right: 12%; filter: drop-shadow(0 0 8px #FFD93D); }
+        .earth-sprite { bottom: 8px; left: 12%; top: auto; filter: drop-shadow(0 0 8px rgba(96,165,250,.8)); }
+
+        .moon-sprite.s0 { top:8px;  right:12%; }
+        .moon-sprite.s1 { top:20px; right:28%; }
+        .moon-sprite.s2 { top:32px; right:42%; }
+        .moon-sprite.s3 { top:44px; right:52%; }
+
+        .poem-box { flex:1; display:flex; align-items:center; justify-content:center; padding:0 8px; }
+        .poem-text {
+            font-size: clamp(8px, 2.3vw, 10px);
+            line-height: 2;
+            color: var(--blanco);
+            text-align: center;
+            max-width: 300px;
+            white-space: pre-line;
+            text-shadow: 1px 1px 0 #000;
+            min-height: 100px;
+        }
+        .scene-counter { font-size:7px; color:var(--acento); opacity:.6; letter-spacing:2px; }
+
+        /* ── PANTALLA 3: ENCUENTRO ── */
+        #screen3 { gap: 16px; }
+
+        .meet-area { position:relative; width:160px; height:120px; }
+        .moon-meet {
+            position:absolute; width:48px; height:48px;
+            image-rendering:pixelated; top:10px; left:16px;
+            cursor:pointer; -webkit-tap-highlight-color:transparent;
+            touch-action:manipulation; transition:transform .15s;
+            filter:drop-shadow(0 0 10px #FFD93D);
+        }
+        .moon-meet:active { transform:scale(1.15); }
+        .earth-meet {
+            position:absolute; width:48px; height:48px;
+            image-rendering:pixelated; bottom:10px; right:16px;
+            cursor:pointer; -webkit-tap-highlight-color:transparent;
+            touch-action:manipulation; transition:transform .15s;
+            filter:drop-shadow(0 0 10px rgba(96,165,250,.9));
+        }
+        .earth-meet:active { transform:scale(1.15); }
+        .interact-hint { font-size:7px; color:var(--acento); text-align:center; opacity:.7; line-height:1.8; }
+        .bubble { font-size:clamp(7px,2vw,9px); color:var(--amarillo); text-shadow:1px 1px 0 #000; text-align:center; min-height:28px; }
+
+        /* ── PANTALLA 4: FINAL ── */
+        .hearts-layer { position:absolute; inset:0; pointer-events:none; z-index:1; }
+        .heart { position:absolute; color:var(--rosa); animation:floatUp linear forwards; opacity:0; }
+        @keyframes floatUp {
+            0%   { transform:translateY(0) rotate(0deg);    opacity:1; }
+            100% { transform:translateY(-90vh) rotate(30deg); opacity:0; }
+        }
+        .final-msg {
+            font-size:clamp(12px,4.5vw,20px);
+            color:var(--amarillo);
+            text-shadow:3px 3px 0 #000,-1px -1px 0 var(--rosa);
+            text-align:center; line-height:1.8; z-index:2;
+        }
+        .final-sub { font-size:clamp(7px,2vw,9px); color:var(--blanco); text-align:center; opacity:.8; max-width:260px; line-height:2; z-index:2; }
+        .final-btns { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; z-index:2; }
+
+        /* ── EASTER EGG BUTTON ── */
+        .easter-btn {
+            position: fixed;
+            bottom: 18px; right: 18px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            padding: 10px 12px;
+            background: rgba(255,215,61,.12);
+            color: var(--amarillo);
+            border: 1px solid rgba(255,215,61,.25);
+            border-radius: 8px;
+            cursor: pointer;
+            z-index: 10;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            animation: btnFloat 4.5s ease-in-out infinite;
+            backdrop-filter: blur(4px);
+            line-height: 1.6;
+            text-align: center;
+            display: none;
+        }
+        .easter-btn.visible { display: block; }
+        .easter-btn:active { transform:scale(.95) !important; animation:none; }
+
+        /* ── PANTALLA 5: CURIOSIDADES ── */
+        #screen5 { justify-content:flex-start; padding:36px 24px 32px; overflow-y:auto; gap:14px; }
+
+        .curio-title {
+            font-size: clamp(10px,3.5vw,14px);
+            color: var(--amarillo);
+            text-shadow: 2px 2px 0 #000;
+            text-align: center;
+            line-height: 1.6;
+        }
+        .curio-body {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(7px,2vw,9px);
+            color: var(--blanco);
+            line-height: 2.2;
+            text-align: left;
+            max-width: 320px;
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(255,215,61,.15);
+            border-radius: 10px;
+            padding: 16px;
+        }
+        .curio-body p { margin-bottom: 14px; }
+        .curio-body p:last-child { margin-bottom: 0; }
+        .curio-hl { color: var(--amarillo); }
+
+        /* ── PANTALLA 6: QUIZ ── */
+        #screen6 { gap: 16px; }
+
+        .quiz-counter { font-size:8px; color:var(--acento); letter-spacing:2px; }
+        .quiz-question { font-size:clamp(8px,2.5vw,10px); color:var(--blanco); text-align:center; max-width:300px; line-height:2; }
+        .quiz-input-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; max-width:300px; }
+        .quiz-input {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(8px,2.5vw,10px);
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255,255,255,.06);
+            border: 2px solid rgba(255,215,61,.3);
+            border-radius: 8px;
+            color: var(--blanco);
+            outline: none;
+            text-align: center;
+        }
+        .quiz-input:focus { border-color:var(--amarillo); }
+        .quiz-feedback { font-size:clamp(8px,2.5vw,10px); text-align:center; min-height:24px; line-height:1.8; }
+        .quiz-feedback.ok  { color:#4ADE80; }
+        .quiz-feedback.err { color:var(--rosa); }
+        .quiz-hint { font-size:7px; color:var(--blanco); opacity:.6; text-align:center; max-width:280px; line-height:2; min-height:32px; }
+
+        /* ── PANTALLA 7: GANASTE ── */
+        #screen7 { gap: 20px; }
+
+        .win-heart { font-size:52px; z-index:2; animation:winFloat 2s ease-in-out infinite; }
+
+        /* pixel heart canvas */
+        .win-heart-canvas {
+            width: 80px; height: 80px;
+            image-rendering: pixelated;
+            z-index: 2;
+            animation: winFloat 2s ease-in-out infinite, heartGlow 1.2s ease-in-out infinite;
+        }
+        @keyframes heartGlow {
+            0%,100% { filter: drop-shadow(0 0 6px #FF6B9D) drop-shadow(0 0 12px #FF6B9D); }
+            50%      { filter: drop-shadow(0 0 16px #FF6B9D) drop-shadow(0 0 32px #FF6B9D) drop-shadow(0 0 48px rgba(255,107,157,.5)); }
+        }
+        @keyframes winFloat {
+            0%,100% { transform:translateY(0px) scale(1); }
+            50%      { transform:translateY(-12px) scale(1.15); }
+        }
+        .win-msg {
+            font-size:clamp(10px,3.5vw,16px);
+            color:var(--amarillo);
+            text-shadow:2px 2px 0 #000,-1px -1px 0 var(--rosa);
+            text-align:center; line-height:1.8; z-index:2;
+        }
+    </style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<!-- PANTALLA 1 -->
+<div id="screen1" class="screen active">
+    <p class="subtitle">poesia de David para un astro</p>
+    <h1 class="title">DE LA LUNA<br>A LA TIERRA</h1>
+    <button class="btn" id="btnComenzar">▶ COMENZAR</button>
+</div>
+
+<!-- PANTALLA 2 -->
+<div id="screen2" class="screen">
+    <div class="scene-sprites">
+        <canvas class="moon-sprite s0" id="moonSprite" width="10" height="10"></canvas>
+        <canvas class="earth-sprite" id="earthSprite" width="10" height="10"></canvas>
+    </div>
+    <p class="scene-counter" id="sceneCounter">✦ 1 / 4 ✦</p>
+    <div class="poem-box">
+        <p class="poem-text" id="poemText"></p>
+    </div>
+    <button class="btn" id="btnNext" style="visibility:hidden">SIGUIENTE ›</button>
+</div>
+
+<!-- PANTALLA 3 -->
+<div id="screen3" class="screen">
+    <p class="subtitle">— el encuentro —</p>
+    <div class="meet-area">
+        <canvas class="moon-meet" id="moonMeet" width="12" height="12"></canvas>
+        <canvas class="earth-meet" id="earthMeet" width="12" height="12"></canvas>
+    </div>
+    <p class="bubble" id="bubble">&nbsp;</p>
+    <p class="interact-hint">toca la luna 🌙 o la tierra 🌍</p>
+    <button class="btn" id="btnFinal">VER FINAL ›</button>
+</div>
+
+<!-- PANTALLA 4 -->
+<div id="screen4" class="screen">
+    <div class="hearts-layer" id="heartsLayer"></div>
+    <p class="final-msg">FELIZ MES,<br>MI AMOR 💛</p>
+    <p class="final-sub">como la luna a la tierra,<br>gracias por ser mi fiel luna.</p>
+    <div class="final-btns">
+        <button class="btn btn-rosa"    id="btnRestart">🔁 EMPEZAR</button>
+        <button class="btn btn-magenta" id="btnQuiz">MINIJUEGO</button>
+    </div>
+</div>
+
+<!-- PANTALLA 5: CURIOSIDADES -->
+<div id="screen5" class="screen">
+    <p class="curio-title">🌕 DATOS DE<br>LA LUNA</p>
+    <div class="curio-body">
+        <p>El primer hombre en pisarla fue <span class="curio-hl">Neil Armstrong</span> en <span class="curio-hl">1969</span>, durante la misión <span class="curio-hl">Apollo 11</span>.</p>
+        <p>La primera sonda fue la soviética <span class="curio-hl">Luna 2</span>, lanzada el <span class="curio-hl">12 de septiembre de 1959</span>.</p>
+        <p>La Luna está a unos <span class="curio-hl">384,400 km</span> de la Tierra, tiene una gravedad <span class="curio-hl">6 veces menor</span>, y siempre vemos la misma cara porque tarda lo mismo en girar sobre su eje que en orbitar la Tierra.</p>
+    </div>
+    <button class="btn" id="btnBackFromCurio">← VOLVER</button>
+</div>
+
+<!-- PANTALLA 6: QUIZ -->
+<div id="screen6" class="screen">
+    <p class="quiz-counter"  id="quizCounter">✦ 1 / 4 ✦</p>
+    <p class="quiz-question" id="quizQuestion"></p>
+    <div class="quiz-input-wrap">
+        <input class="quiz-input" id="quizInput" type="text" placeholder="tu respuesta..." autocomplete="off" autocorrect="off" spellcheck="false">
+        <button class="btn" id="btnAnswer">RESPONDER ›</button>
+    </div>
+    <p class="quiz-feedback" id="quizFeedback"></p>
+    <p class="quiz-hint"     id="quizHint"></p>
+    <button class="btn btn-red" id="btnQuizBack">← REGRESAR</button>
+</div>
+
+<!-- PANTALLA 7: GANASTE -->
+<div id="screen7" class="screen">
+    <div class="hearts-layer" id="heartsLayer7"></div>
+    <canvas class="win-heart-canvas" id="winHeart" width="16" height="16"></canvas>
+    <p class="win-msg">¡ERES MUY<br>INTELIGENTE<br>AMOR!</p>
+    <button class="btn" id="btnWinBack">← VOLVER</button>
+</div>
+
+<!-- EASTER EGG -->
+<button class="easter-btn" id="easterBtn">"amor, no<br>entendi"</button>
+
+<script>
+    /* ── PIXEL ART ── */
+    // corazon 16x16
+    const HEART_MAP = [
+        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        [0,0,1,1,1,0,0,0,0,1,1,1,0,0,0,0],
+        [0,1,1,2,1,1,0,0,1,1,2,1,1,0,0,0],
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0],
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0],
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0],
+        [0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],
+        [0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0],
+        [0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0],
+        [0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0],
+        [0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    ];
+    const HC = { 0:'transparent', 1:'#FF6B9D', 2:'#FFB3CC' };
+
+    const MOON_MAP = [
+        [0,0,1,1,1,1,1,1,0,0],
+        [0,1,1,1,1,1,1,1,1,0],
+        [1,1,2,1,1,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1,1,1],
+        [1,1,2,1,1,1,1,1,1,1],
+        [0,1,1,1,1,1,1,1,1,0],
+        [0,0,1,1,1,1,1,1,0,0],
+    ];
+    const EARTH_MAP = [
+        [0,0,1,1,1,1,1,1,0,0],
+        [0,1,1,2,2,1,1,1,1,0],
+        [1,1,2,2,2,2,1,1,1,1],
+        [1,1,2,2,1,1,1,2,1,1],
+        [1,1,1,1,1,2,2,2,1,1],
+        [1,1,1,2,2,2,1,1,1,1],
+        [1,1,2,2,1,1,1,1,1,1],
+        [1,1,1,1,1,1,2,1,1,1],
+        [0,1,1,1,1,1,1,1,1,0],
+        [0,0,1,1,1,1,1,1,0,0],
+    ];
+    const MC = { 0:'transparent', 1:'#FFD93D', 2:'#FFF176' };
+    const EC = { 0:'transparent', 1:'#3B82F6', 2:'#4ADE80' };
+
+    function draw(el, map, colors) {
+        const ctx = el.getContext('2d');
+        ctx.clearRect(0,0,el.width,el.height);
+        map.forEach((row,y) => row.forEach((v,x) => { if(!v) return; ctx.fillStyle=colors[v]; ctx.fillRect(x,y,1,1); }));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        ['moonSprite','moonMeet'].forEach(id => { const e=document.getElementById(id); if(e) draw(e,MOON_MAP,MC); });
+        ['earthSprite','earthMeet'].forEach(id => { const e=document.getElementById(id); if(e) draw(e,EARTH_MAP,EC); });
+        // pixel heart for win screen
+        const hc = document.getElementById('winHeart');
+        if (hc) draw(hc, HEART_MAP, HC);
+    });
+
+    /* ── ESTRELLAS ── */
+    const starsEl = document.getElementById('stars');
+    for(let i=0;i<55;i++){
+        const s=document.createElement('div'); s.className='star';
+        const sz=Math.random()*3+1.5;
+        s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${(Math.random()*2+1.5).toFixed(1)}s;--delay:${(Math.random()*3).toFixed(1)}s;opacity:${(Math.random()*.5+.1).toFixed(2)};`;
+        starsEl.appendChild(s);
+    }
+
+    /* ── NAVEGACIÓN ── */
+    function goTo(id){
+        document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        // easter egg: solo en pantalla final
+        const eb = document.getElementById('easterBtn');
+        eb.classList.toggle('visible', id === 'screen4');
+    }
+
+    /* ── POEMA ── */
+    const scenes=[
+        {poem:"Como la luna a la tierra.\nTal como le es fiel el astro\ncomo le es fiel sin necesidad\nde estrella\namaría sin llorar pero con pena,\npor no poder igualar\ntal afrenta",moonClass:'s0'},
+        {poem:"Como es de hermoso mi cielo\nperdona a la tierra\npor sembrar tanta melancolía\na su fiel rastro\nqué hermoso es mi astro",moonClass:'s1'},
+        {poem:"Qué cercano me siento\na tus penas\nqué lejos es la distancia\na tu planeta",moonClass:'s2'},
+        {poem:"No soy ajeno de tu naturaleza,\ndeseo acompañar\nverte junto a estrellas.",moonClass:'s3'}
+    ];
+    let curScene=0, twTimer=null, typing=false;
+
+    document.getElementById('btnComenzar').addEventListener('click',()=>{ goTo('screen2'); showScene(0); });
+
+    function showScene(idx){
+        clearTimeout(twTimer); typing=true; curScene=idx;
+        const {poem,moonClass}=scenes[idx];
+        document.getElementById('moonSprite').className='moon-sprite '+moonClass;
+        document.getElementById('sceneCounter').textContent=`✦ ${idx+1} / ${scenes.length} ✦`;
+        const btn=document.getElementById('btnNext'); btn.style.visibility='hidden';
+        const el=document.getElementById('poemText'); el.textContent='';
+        let i=0;
+        function tick(){ if(i<=poem.length){el.textContent=poem.slice(0,i);i++;twTimer=setTimeout(tick,55);}else{typing=false;btn.style.visibility='visible';} }
+        tick();
+    }
+
+    document.getElementById('btnNext').addEventListener('click',()=>{
+        if(typing){clearTimeout(twTimer);typing=false;document.getElementById('poemText').textContent=scenes[curScene].poem;document.getElementById('btnNext').style.visibility='visible';return;}
+        curScene<scenes.length-1 ? showScene(curScene+1) : goTo('screen3');
+    });
+
+    /* ── ENCUENTRO ── */
+    const bubble=document.getElementById('bubble'); let bTimer=null;
+    function showBubble(msg){clearTimeout(bTimer);bubble.textContent=msg;bTimer=setTimeout(()=>{bubble.textContent='\u00a0';},2500);}
+    document.getElementById('moonMeet').addEventListener('click',()=>showBubble('Siempre fiel a ti 🌙'));
+    document.getElementById('earthMeet').addEventListener('click',()=>showBubble('Aquí te espero 🌍'));
+    document.getElementById('btnFinal').addEventListener('click',()=>{goTo('screen4');spawnHearts('heartsLayer');});
+
+    /* ── CORAZONES ── */
+    function spawnHearts(layerId){
+        const layer=document.getElementById(layerId); layer.innerHTML='';
+        for(let i=0;i<22;i++) setTimeout(()=>{
+            const h=document.createElement('div'); h.className='heart'; h.textContent='♥';
+            h.style.cssText=`left:${Math.random()*90+5}%;bottom:0;animation-duration:${(Math.random()*2+3).toFixed(1)}s;animation-delay:${(Math.random()*1).toFixed(1)}s;font-size:${Math.random()*14+14}px;`;
+            layer.appendChild(h); setTimeout(()=>h.remove(),6000);
+        },i*180);
+    }
+
+    /* ── FINAL ── */
+    document.getElementById('btnRestart').addEventListener('click',()=>{document.getElementById('heartsLayer').innerHTML='';curScene=0;goTo('screen1');});
+    document.getElementById('btnQuiz').addEventListener('click',()=>{document.getElementById('heartsLayer').innerHTML='';startQuiz();});
+
+    /* ── CURIOSIDADES ── */
+    document.getElementById('easterBtn').addEventListener('click',()=>goTo('screen5'));
+    document.getElementById('btnBackFromCurio').addEventListener('click',()=>goTo('screen4'));
+
+    /* ── QUIZ ── */
+    const questions=[
+        {
+            q:'¿A qué distancia está la Luna de la Tierra?',
+            valid:(r)=>{const n=r.replace(/[^0-9]/g,''); return n==='384400' || /384[,.]?400/i.test(r);}
+        },
+        {
+            q:'¿Quién fue el primer hombre en pisar la Luna?',
+            valid:(r)=>/neil\s*armstrong/i.test(r)
+        },
+        {
+            q:'¿En qué año llegó el Apollo 11 a la Luna?',
+            valid:(r)=>/1969/.test(r.replace(/\s/g,''))
+        },
+        {
+            q:'¿Cómo se llamó la primera sonda que llegó a la Luna?',
+            valid:(r)=>/luna\s*2/i.test(r)||/luna2/i.test(r.replace(/\s/g,''))
+        }
+    ];
+    let qIdx=0;
+
+    function startQuiz(){ qIdx=0; goTo('screen6'); loadQ(); }
+
+    function loadQ(){
+        document.getElementById('quizCounter').textContent=`✦ ${qIdx+1} / ${questions.length} ✦`;
+        document.getElementById('quizQuestion').textContent=questions[qIdx].q;
+        document.getElementById('quizInput').value='';
+        document.getElementById('quizFeedback').textContent='';
+        document.getElementById('quizFeedback').className='quiz-feedback';
+        document.getElementById('quizHint').textContent='';
+        setTimeout(()=>document.getElementById('quizInput').focus(),300);
+    }
+
+    function checkAnswer(){
+        const raw=document.getElementById('quizInput').value.trim();
+        if(!raw) return;
+        const fb=document.getElementById('quizFeedback');
+        const hint=document.getElementById('quizHint');
+        if(questions[qIdx].valid(raw)){
+            fb.textContent='¡Correcto! ✨'; fb.className='quiz-feedback ok'; hint.textContent='';
+            setTimeout(()=>{ qIdx++; qIdx<questions.length ? loadQ() : (goTo('screen7'),spawnHearts('heartsLayer7')); },900);
+        } else {
+            fb.textContent='¡Incorrecto!'; fb.className='quiz-feedback err';
+            hint.textContent='Lee bien las curiosidades de la Luna e inténtalo de nuevo 🌙';
+            setTimeout(()=>goTo('screen4'),2800);
+        }
+    }
+
+    document.getElementById('btnAnswer').addEventListener('click',checkAnswer);
+    document.getElementById('quizInput').addEventListener('keydown',(e)=>{ if(e.key==='Enter') checkAnswer(); });
+
+    document.getElementById('btnQuizBack').addEventListener('click',()=>goTo('screen4'));
+
+    /* ── GANASTE ── */
+    document.getElementById('btnWinBack').addEventListener('click',()=>{ document.getElementById('heartsLayer7').innerHTML=''; goTo('screen4'); });
+</script>
+</body>
+</html>
